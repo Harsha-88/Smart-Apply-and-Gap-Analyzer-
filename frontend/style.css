@@ -1,0 +1,513 @@
+/* =============================================================
+   DESIGN TOKENS
+   A control-room palette for a tool that measures fit: ink navy
+   for structure, forest green for "you have this", amber for
+   "you're missing this" — the colors carry the meaning of the app.
+   ============================================================= */
+:root {
+  --paper:      #F7F6F2;
+  --paper-dim:  #EFEDE6;
+  --ink:        #161B2E;
+  --ink-soft:   #4A4F63;
+  --line:       #DCD8CC;
+
+  --match:      #1E7F5C;
+  --match-bg:   #E6F2EC;
+  --gap:        #C9762C;
+  --gap-bg:     #FBEEE0;
+  --danger:     #B33F3F;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere — accessibility floor */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* =============================================================
+   NAVBAR
+   ============================================================= */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ink);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.navbar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--match);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  color: #fff;
+  letter-spacing: -0.2px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.tab {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.55);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.tab:hover { color: rgba(255,255,255,0.85); }
+
+.tab.active {
+  color: #fff;
+  background: rgba(255,255,255,0.10);
+}
+
+.tab-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
+  margin-right: 2px;
+}
+
+.settings-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.55);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.settings-btn:hover { color: #fff; background: rgba(255,255,255,0.10); }
+
+.settings-drawer {
+  display: none;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  background: var(--paper-dim);
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.settings-drawer.open { display: flex; }
+.settings-drawer label { font-size: 13px; font-weight: 500; }
+.settings-drawer input {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.settings-drawer button {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+}
+.settings-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  flex-basis: 100%;
+}
+
+/* =============================================================
+   APP SHELL / PANELS
+   Only one .panel is visible at a time (app.js toggles "active")
+   ============================================================= */
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-head { margin-bottom: 24px; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--match);
+  margin: 0 0 8px;
+}
+
+.panel-head h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  letter-spacing: -0.3px;
+}
+
+.lede {
+  color: var(--ink-soft);
+  font-size: 15px;
+  margin: 0;
+  max-width: 52ch;
+}
+
+/* =============================================================
+   CARDS / FORMS
+   ============================================================= */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.card textarea,
+.card input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  resize: vertical;
+  margin-bottom: 16px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 620px) {
+  .field-grid { grid-template-columns: 1fr; }
+}
+
+/* Dropzone */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-md);
+  padding: 36px 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.dropzone:hover, .dropzone.drag-over {
+  border-color: var(--match);
+  background: var(--match-bg);
+}
+.dz-icon {
+  font-size: 22px;
+  color: var(--match);
+}
+.dz-text { font-size: 14px; font-weight: 500; }
+.dz-sub { font-size: 12px; color: var(--ink-soft); }
+
+/* Buttons */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  width: 100%;
+}
+.btn-primary:hover:not(:disabled) { background: #262c47; }
+
+.btn-secondary {
+  background: var(--match-bg);
+  color: var(--match);
+  width: 100%;
+  margin-top: 8px;
+}
+.btn-secondary:hover { background: #d9ecE3; }
+
+.btn-export {
+  background: var(--paper-dim);
+  color: var(--ink);
+  width: 100%;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  font-size: 15px;
+  padding: 16px;
+}
+.btn-export:hover { background: var(--line); }
+.export-icon { font-size: 18px; }
+
+/* =============================================================
+   RESULT CARDS / CHIPS
+   ============================================================= */
+.result-card h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+
+.result-row {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--paper-dim);
+}
+.result-row:last-of-type { border-bottom: none; margin-bottom: 8px; }
+
+.result-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.result-value {
+  font-size: 14px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--paper-dim);
+  color: var(--ink);
+}
+
+.chip-row-match .chip {
+  background: var(--match-bg);
+  color: var(--match);
+}
+
+/* Missing-skill rows: skill name + "learn it here" link */
+.gap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--gap-bg);
+  border-radius: var(--radius-sm);
+}
+.gap-item .gap-skill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--gap);
+  font-weight: 500;
+}
+.gap-item a {
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* =============================================================
+   MATCH GAUGE — the signature element.
+   A ring drawn with SVG stroke-dasharray; app.js sets the
+   dashoffset + color to reflect the live match percentage.
+   ============================================================= */
+.gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+.gauge-track {
+  fill: none;
+  stroke: var(--paper-dim);
+  stroke-width: 12;
+}
+
+.gauge-fill {
+  fill: none;
+  stroke: var(--match);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 440; /* ~ 2 * pi * 70 */
+  stroke-dashoffset: 440;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1), stroke 0.4s ease;
+}
+
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.gauge-number {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+}
+.gauge-percent {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink-soft);
+  margin-left: 2px;
+}
+
+.gauge-caption { flex: 1; min-width: 200px; }
+.verdict { font-weight: 600; margin: 0 0 6px; }
+.verdict-sub { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+/* =============================================================
+   COVER LETTER BOX
+   ============================================================= */
+.letter-box {
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  background: var(--paper-dim);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 0 0 16px;
+}
+
+/* =============================================================
+   MISC
+   ============================================================= */
+.hidden { display: none !important; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  z-index: 50;
+  max-width: 90vw;
+}
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--match); }

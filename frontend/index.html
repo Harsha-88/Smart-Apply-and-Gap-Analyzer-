@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Apply &mdash; Resume Gap Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+     Sticky top bar: wordmark on the left, step-tabs on the right.
+     The active tab is toggled by app.js (adds the "active" class).
+     ============================================================ -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <span class="brand-mark">SA</span>
+      <span class="brand-name">Smart&nbsp;Apply</span>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-step="upload">
+        <span class="tab-index">01</span> Upload
+      </button>
+      <button class="tab" data-step="match">
+        <span class="tab-index">02</span> Match
+      </button>
+      <button class="tab" data-step="letter">
+        <span class="tab-index">03</span> Cover&nbsp;Letter
+      </button>
+      <button class="tab" data-step="export">
+        <span class="tab-index">04</span> Export
+      </button>
+    </nav>
+
+    <button class="settings-btn" id="settingsBtn" title="Backend URL settings">&#9881;</button>
+  </div>
+</header>
+
+<!-- Backend URL settings drawer (hidden by default) -->
+<div class="settings-drawer" id="settingsDrawer">
+  <label for="backendUrl">Backend URL</label>
+  <input type="text" id="backendUrl" value="http://localhost:8080">
+  <button id="saveSettings">Save</button>
+  <span class="settings-hint">Change this only if your Spring Boot backend runs somewhere other than localhost:8080.</span>
+</div>
+
+<main class="app-shell">
+
+  <!-- ============================================================
+       STEP 01 — UPLOAD RESUME
+       ============================================================ -->
+  <section class="panel active" id="panel-upload">
+    <div class="panel-head">
+      <p class="eyebrow">Step 01</p>
+      <h1>Upload your resume</h1>
+      <p class="lede">Drop in a PDF or DOCX. We'll pull out your skills, education, and experience automatically.</p>
+    </div>
+
+    <form id="uploadForm" class="card upload-card">
+      <label class="dropzone" id="dropzone" for="resumeFile">
+        <input type="file" id="resumeFile" accept=".pdf,.docx" hidden>
+        <span class="dz-icon">&#8593;</span>
+        <span class="dz-text" id="dzText">Click to choose a file, or drag one here</span>
+        <span class="dz-sub">.pdf or .docx &middot; max 10MB</span>
+      </label>
+      <button type="submit" class="btn btn-primary" id="uploadBtn">Parse resume</button>
+    </form>
+
+    <div class="card result-card hidden" id="uploadResult">
+      <h3>Extracted from your resume</h3>
+      <div class="result-row">
+        <span class="result-label">Education</span>
+        <span class="result-value" id="resEducation">&mdash;</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Experience</span>
+        <span class="result-value" id="resExperience">&mdash;</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Skills found</span>
+        <div class="chip-row" id="resSkills"></div>
+      </div>
+      <button class="btn btn-secondary" id="goToMatchBtn">Continue to Match &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STEP 02 — MATCH AGAINST JOB DESCRIPTION
+       ============================================================ -->
+  <section class="panel" id="panel-match">
+    <div class="panel-head">
+      <p class="eyebrow">Step 02</p>
+      <h1>Check the match</h1>
+      <p class="lede">Paste the job description below. We'll score the fit and show exactly what's missing.</p>
+    </div>
+
+    <form id="matchForm" class="card">
+      <label for="jobDescription">Job description</label>
+      <textarea id="jobDescription" rows="8" placeholder="Paste the full job description here..." required></textarea>
+      <button type="submit" class="btn btn-primary" id="matchBtn">Analyze match</button>
+    </form>
+
+    <div class="card result-card hidden" id="matchResult">
+      <div class="gauge-row">
+        <!-- Signature element: circular gauge, drawn as an SVG ring.
+             app.js sets the stroke-dashoffset + color based on the score. -->
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 160 160" class="gauge-svg">
+            <circle cx="80" cy="80" r="70" class="gauge-track"></circle>
+            <circle cx="80" cy="80" r="70" class="gauge-fill" id="gaugeFill"></circle>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-number" id="gaugeNumber">0</span>
+            <span class="gauge-percent">%</span>
+          </div>
+        </div>
+        <div class="gauge-caption">
+          <p class="verdict" id="verdictText">&mdash;</p>
+          <p class="verdict-sub">Match score is based on shared skill keywords between your resume and this job description.</p>
+        </div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Matched skills</span>
+        <div class="chip-row chip-row-match" id="matchedSkills"></div>
+      </div>
+
+      <div class="result-row">
+        <span class="result-label">Missing skills &mdash; and where to learn them</span>
+        <div class="gap-list" id="missingSkills"></div>
+      </div>
+
+      <button class="btn btn-secondary" id="goToLetterBtn">Continue to Cover Letter &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STEP 03 — AI COVER LETTER
+       ============================================================ -->
+  <section class="panel" id="panel-letter">
+    <div class="panel-head">
+      <p class="eyebrow">Step 03</p>
+      <h1>Generate your cover letter</h1>
+      <p class="lede">The AI writes a letter tailored to this exact job, using your matched skills and the gap it just found.</p>
+    </div>
+
+    <form id="letterForm" class="card">
+      <div class="field-grid">
+        <div>
+          <label for="applicantName">Your name</label>
+          <input type="text" id="applicantName" placeholder="e.g. Harsha Patel">
+        </div>
+        <div>
+          <label for="companyName">Company</label>
+          <input type="text" id="companyName" placeholder="e.g. Acme Corp">
+        </div>
+        <div>
+          <label for="roleTitle">Role title</label>
+          <input type="text" id="roleTitle" placeholder="e.g. Backend Developer">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" id="letterBtn">Write cover letter</button>
+    </form>
+
+    <div class="card result-card hidden" id="letterResult">
+      <h3>Your cover letter</h3>
+      <pre class="letter-box" id="letterText"></pre>
+      <button class="btn btn-secondary" id="goToExportBtn">Continue to Export &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STEP 04 — EXPORT (PDF / DOCX)
+       ============================================================ -->
+  <section class="panel" id="panel-export">
+    <div class="panel-head">
+      <p class="eyebrow">Step 04</p>
+      <h1>Download</h1>
+      <p class="lede">Your cover letter, ready to send.</p>
+    </div>
+
+    <div class="card export-card">
+      <button class="btn btn-export" id="downloadPdfBtn">
+        <span class="export-icon">&#128196;</span>
+        Download as PDF
+      </button>
+      <button class="btn btn-export" id="downloadDocxBtn">
+        <span class="export-icon">&#128221;</span>
+        Download as DOCX
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Small status/error toast, shown by app.js for loading states and errors -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
